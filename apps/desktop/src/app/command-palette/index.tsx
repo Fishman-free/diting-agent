@@ -34,6 +34,7 @@ import {
   Clock,
   Cpu,
   Download,
+  Ear,
   Egg,
   GitBranch,
   Globe,
@@ -96,6 +97,7 @@ import {
   CAPABILITIES_ROUTE,
   COMMAND_CENTER_ROUTE,
   CRON_ROUTE,
+  DITING_HUB_ROUTE,
   MESSAGING_ROUTE,
   navigateToWorkspacePage,
   NEW_CHAT_ROUTE,
@@ -863,6 +865,13 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             id: 'nav-messaging',
             label: cc.nav.messaging.title,
             run: go(MESSAGING_ROUTE)
+          },
+          {
+            icon: Ear,
+            id: 'nav-diting',
+            keywords: ['diting', '谛听', 'model', 'api', 'url', 'memory', 'profile', 'mobile', '模型', '画像', '记忆', '手机'],
+            label: t.ditingHub.pageTitle,
+            run: go(DITING_HUB_ROUTE)
           },
           {
             action: 'nav.artifacts',

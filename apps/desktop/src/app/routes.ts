@@ -21,6 +21,8 @@ export const CRON_ROUTE = '/cron'
 export const PROFILES_ROUTE = '/profiles'
 export const AGENTS_ROUTE = '/agents'
 export const STARMAP_ROUTE = '/starmap'
+/** 谛听中心：模型与 API / 画像与记忆 / 手机同步（core 注册的 ROUTES_AREA 页面）。 */
+export const DITING_HUB_ROUTE = '/diting'
 
 export type AppView =
   | 'session-import'

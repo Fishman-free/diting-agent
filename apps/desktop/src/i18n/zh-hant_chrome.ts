@@ -84,6 +84,7 @@ export const zhHantChrome = {
     },
     nav: {
       'new-session': '新工作階段',
+      diting: '諦聽中心',
       capabilities: '技能與工具',
       messaging: '訊息平台',
       artifacts: '成品',

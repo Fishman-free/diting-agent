@@ -8,6 +8,7 @@ import { zhCatalog, zhSkillDeepLink } from './zh_catalog'
 import { zhClarify } from './zh_clarify'
 import { zhConnectorCard } from './zh_connector_card'
 import { zhCronControl } from './zh_cron_control'
+import { zhDitingHub } from './zh_diting_hub'
 import { zhDitingMemory } from './zh_diting_memory'
 import { zhErrorCodes } from './zh_error_codes'
 import { zhErrorLayers } from './zh_error_layers'
@@ -30,6 +31,7 @@ import { zhThemePicker } from './zh_theme_picker'
 import { zhUpdateChannel } from './zh_update_channel'
 
 export const zhOverrides = {
+  ditingHub: zhDitingHub,
   gatewayGroupOpen: {
     opening: "正在打开群聊…",
     lookupFailed: "无法在网关上查找此群组，请重试。",
@@ -3141,6 +3143,7 @@ export const zhOverrides = {
     },
     nav: {
       'new-session': '新建会话',
+      diting: '谛听中心',
       capabilities: '技能与工具',
       messaging: '消息平台',
       artifacts: '产物',

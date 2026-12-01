@@ -64,3 +64,67 @@ export function getDitingProfile(profile?: null | string): Promise<DitingProfile
     path: '/api/diting/profile'
   })
 }
+
+// ── 手机端同步（后端 hermes_cli/web_routers/diting.py → diting/sync）──────────
+
+export interface DitingMobileDevice {
+  device_id: string
+  name: string
+  paired_at: number
+  last_seen: null | number
+  revoked: boolean
+}
+
+export interface DitingMobileStatus {
+  running: boolean
+  pid: null | number
+  port: null | number
+  urls: string[]
+  devices: DitingMobileDevice[]
+}
+
+export interface DitingMobilePairing {
+  code: string
+  expires_at: number
+  url: string
+  ttl_seconds: number
+}
+
+export function getDitingMobileStatus(profile?: null | string): Promise<DitingMobileStatus> {
+  return hermesApi<DitingMobileStatus>({ ...profileScoped(profile), path: '/api/diting/mobile/status' })
+}
+
+export function startDitingMobile(profile?: null | string): Promise<DitingMobileStatus> {
+  return hermesApi<DitingMobileStatus>({
+    ...profileScoped(profile),
+    path: '/api/diting/mobile/start',
+    method: 'POST',
+    body: {}
+  })
+}
+
+export function stopDitingMobile(profile?: null | string): Promise<DitingMobileStatus> {
+  return hermesApi<DitingMobileStatus>({
+    ...profileScoped(profile),
+    path: '/api/diting/mobile/stop',
+    method: 'POST',
+    body: {}
+  })
+}
+
+export function pairDitingMobile(profile?: null | string): Promise<DitingMobilePairing> {
+  return hermesApi<DitingMobilePairing>({
+    ...profileScoped(profile),
+    path: '/api/diting/mobile/pair',
+    method: 'POST',
+    body: {}
+  })
+}
+
+export function revokeDitingMobileDevice(deviceId: string, profile?: null | string): Promise<DitingMobileStatus> {
+  return hermesApi<DitingMobileStatus>({
+    ...profileScoped(profile),
+    path: `/api/diting/mobile/devices/${encodeURIComponent(deviceId)}`,
+    method: 'DELETE'
+  })
+}

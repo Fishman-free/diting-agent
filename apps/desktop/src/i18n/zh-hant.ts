@@ -9,11 +9,13 @@ import { zhHantChrome } from './zh-hant_chrome'
 import { zhHantCommandCenter } from './zh-hant_command_center'
 import { zhHantCommon } from './zh-hant_common'
 import { zhHantConnectors } from './zh-hant_connectors'
+import { zhHantDitingHub } from './zh-hant_diting_hub'
 import { zhHantDiagnostics } from './zh-hant_diagnostics'
 import { zhHantFirstRun } from './zh-hant_first_run'
 import { zhHantSettings } from './zh-hant_settings'
 
 export const zhHantOverrides = {
+  ditingHub: zhHantDitingHub,
   gatewayGroupOpen: {
     opening: "正在開啟群組聊天…",
     lookupFailed: "無法在閘道上查找此群組，請重試。",

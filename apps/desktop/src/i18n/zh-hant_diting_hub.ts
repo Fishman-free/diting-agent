@@ -1,0 +1,31 @@
+import type { DitingHubTranslations } from './types_diting_hub'
+
+export const zhHantDitingHub: DitingHubTranslations = {
+  navLabel: '諦聽中心',
+  pageTitle: '諦聽中心',
+  tabModel: '模型與 API',
+  tabMemory: '畫像與記憶',
+  tabMobile: '手機同步',
+  modelIntro: '設定諦聽新工作階段預設使用的模型；也可以填入任意 OpenAI / Anthropic 相容端點的網址（URL）、金鑰（API Key）與模型名稱。',
+  currentModel: '目前預設',
+  currentModelUnknown: '未設定',
+  endpointsTitle: '自訂端點（URL / API Key / 模型）',
+  endpointsIntro: '中轉站或廠商端點新增一次，之後在所有模型選擇器中都能直接選用。',
+  moreSettings: '全部模型設定',
+  memoryIntro: '諦聽記住的關於你的內容。修改即時儲存，並在每個新工作階段中載入。',
+  mobileIntro: '在同一區域網路內配對手機後，可在手機上編輯畫像、用「分享」把任何 App 裡的連結或貼文交給諦聽甄別，結果自動同步回這台電腦。',
+  mobileStopped: '同步服務未啟動',
+  mobileRunning: port => `同步服務執行中（連接埠 ${port}）`,
+  mobileStart: '啟動同步服務',
+  mobileStop: '停止',
+  mobilePair: '配對手機',
+  mobilePairHint: minutes => `手機連上同一個 Wi-Fi，用相機掃描。配對碼只能使用一次，${minutes} 分鐘後失效。`,
+  mobileUrls: '手機存取網址',
+  mobileDevices: '已配對裝置',
+  mobileNoDevices: '尚無已配對的裝置。',
+  mobileRevoke: '撤銷',
+  mobileLastSeen: when => `最近同步 ${when}`,
+  mobileFailed: '手機同步請求失敗',
+  mobileUnavailable: '目前的後端尚未提供手機同步，請更新諦聽並重新啟動後端。',
+  mobileSafety: '僅限區域網路。配對碼一次有效，權杖只儲存雜湊值、可隨時撤銷。畫像資料不參與任何風險判定。'
+}

@@ -20,6 +20,7 @@ import type { ClarifyCopy } from './types_clarify'
 import type { ConnectorAccountsTranslations, ConnectorCardTranslations } from './types_connectors'
 import type { CronControlCopy } from './types_cron_control'
 import type { GatewayGroupOpenCopy, SkillDeepLinkCopy } from './types_deep_links'
+import type { DitingHubTranslations } from './types_diting_hub'
 import type { DitingMemoryTranslations } from './types_diting_memory'
 import type { ExternalOpenFailedCopy } from './types_external_open'
 import type { FirstRunCopy } from './types_first_run'
@@ -96,6 +97,8 @@ interface ModeOptionCopy {
 }
 
 export interface Translations extends NoticeTranslations {
+  /** 谛听中心（/diting）：模型与 API、画像与记忆、手机同步。 */
+  ditingHub: DitingHubTranslations
   /** Shared-metrics consent: first-run dialog + Settings › Safety toggles. */
   sharedMetrics: SharedMetricsTranslations
   /** A profile a plugin runs in a sandbox: its planned start, restart and stop. */

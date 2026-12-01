@@ -1,0 +1,31 @@
+import type { DitingHubTranslations } from './types_diting_hub'
+
+export const zhDitingHub: DitingHubTranslations = {
+  navLabel: '谛听中心',
+  pageTitle: '谛听中心',
+  tabModel: '模型与 API',
+  tabMemory: '画像与记忆',
+  tabMobile: '手机同步',
+  modelIntro: '设置谛听新会话默认使用的模型；也可以填入任意 OpenAI / Anthropic 兼容端点的地址（URL）、密钥（API Key）和模型名。',
+  currentModel: '当前默认',
+  currentModelUnknown: '未设置',
+  endpointsTitle: '自定义端点（URL / API Key / 模型）',
+  endpointsIntro: '中转站或厂商端点添加一次，之后在所有模型选择器里都能直接选用。',
+  moreSettings: '全部模型设置',
+  memoryIntro: '谛听记住的关于你的内容。修改即时落盘，并在每个新会话中加载。',
+  mobileIntro: '在同一局域网内配对手机后，可以在手机上编辑画像、用「分享」把任意 App 里的链接或帖子发给谛听甄别，结果自动同步回这台电脑。',
+  mobileStopped: '同步服务未启动',
+  mobileRunning: port => `同步服务运行中（端口 ${port}）`,
+  mobileStart: '启动同步服务',
+  mobileStop: '停止',
+  mobilePair: '配对手机',
+  mobilePairHint: minutes => `手机连同一个 Wi-Fi，用相机扫码。配对码只能用一次，${minutes} 分钟后失效。`,
+  mobileUrls: '手机访问地址',
+  mobileDevices: '已配对设备',
+  mobileNoDevices: '还没有配对的设备。',
+  mobileRevoke: '吊销',
+  mobileLastSeen: when => `最近同步 ${when}`,
+  mobileFailed: '手机同步请求失败',
+  mobileUnavailable: '当前后端尚未提供手机同步，请更新谛听并重启后端。',
+  mobileSafety: '仅限局域网。配对码一次性有效，令牌只存哈希、可随时吊销。画像数据不参与任何风险判定。'
+}

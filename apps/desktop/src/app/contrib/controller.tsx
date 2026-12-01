@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { atom, computed } from 'nanostores'
+import { lazy, Suspense } from 'react'
 import type { CSSProperties, ReactElement, PointerEvent as ReactPointerEvent } from 'react'
 
 import { SessionDraftTitle } from '@/app/chat/session-draft-title'
@@ -116,7 +117,7 @@ import { usePresenceRoute } from '../hooks/use-presence-route'
 import { HudShell } from '../hud/hud-shell'
 import { $terminalTakeover, setTerminalTakeover } from '../right-sidebar/store'
 import { terminalPaletteToggle } from '../right-sidebar/terminal/reveal-focus'
-import { $workspaceIsPage, WORKSPACE_PAGE_HEADER_AREA } from '../routes'
+import { $workspaceIsPage, DITING_HUB_ROUTE, type RouteContribution, ROUTES_AREA, WORKSPACE_PAGE_HEADER_AREA } from '../routes'
 import { Butterbar } from '../shell/butterbar'
 import { TermsButterbar } from '../shell/terms-butterbar'
 
@@ -673,6 +674,24 @@ registerPaneCloser('logs', () => $logsOpen.set(false))
 registerPaneOpener('logs', () => $logsOpen.set(true))
 syncLogsPane($logsOpen.get())
 $logsOpen.listen(syncLogsPane)
+
+// 谛听中心页面（/diting）：core 用与插件相同的 ROUTES_AREA 挂载，侧栏一级入口在
+// chat/sidebar 的 SIDEBAR_NAV 里（紧跟「新建会话」）。页面本身懒加载。
+const DitingHubView = lazy(async () => ({ default: (await import('../diting')).DitingHubView }))
+
+registry.registerMany([
+  {
+    id: 'diting.hub',
+    area: ROUTES_AREA,
+    title: '谛听中心',
+    data: { path: DITING_HUB_ROUTE } satisfies RouteContribution,
+    render: () => (
+      <Suspense fallback={null}>
+        <DitingHubView />
+      </Suspense>
+    )
+  }
+])
 
 registry.register(
   paletteToggle({

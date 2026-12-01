@@ -13,6 +13,7 @@ import { enConnectorAccounts } from './en_connector_accounts'
 import { enConnectorCard } from './en_connector_card'
 import { enCronControl } from './en_cron_control'
 import { enGatewayGroupOpen, enSkillDeepLink } from './en_deep_links'
+import { enDitingHub } from './en_diting_hub'
 import { enDitingMemory } from './en_diting_memory'
 import { enErrorCodes } from './en_error_codes'
 import { enErrorLayers } from './en_error_layers'
@@ -39,6 +40,7 @@ import { enUpdateChannel } from './en_update_channel'
 import type { Translations } from './types'
 
 export const en: Translations = {
+  ditingHub: enDitingHub,
   externalOpenFailed: enExternalOpenFailed,
   sharedMetrics: enSharedMetrics,
   sandbox: enSandbox,
@@ -3240,6 +3242,7 @@ export const en: Translations = {
     profileRail: 'Profile rail',
     nav: {
       'new-session': 'New session',
+      diting: 'Diting Center',
       capabilities: 'Capabilities',
       messaging: 'Messaging',
       artifacts: 'Artifacts',

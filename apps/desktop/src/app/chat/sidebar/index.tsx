@@ -145,6 +145,7 @@ import {
   ARTIFACTS_ROUTE,
   CAPABILITIES_ROUTE,
   CRON_ROUTE,
+  DITING_HUB_ROUTE,
   MESSAGING_ROUTE,
   SIDEBAR_NAV_AREA,
   type SidebarNavContribution
@@ -217,6 +218,14 @@ const SIDEBAR_NAV: SidebarNavItem[] = [
     icon: props => <Codicon name="robot" {...props} />,
     action: 'new-session',
     keybindActionId: 'session.new'
+  },
+  // 谛听中心紧跟「新建会话」：模型/API、画像与记忆、手机同步都在这里，
+  // 不再只藏在标题栏无文字的齿轮后面。
+  {
+    id: 'diting',
+    label: '',
+    icon: props => <Codicon name="radio-tower" {...props} />,
+    route: DITING_HUB_ROUTE
   },
   {
     id: 'capabilities',
