@@ -7,6 +7,9 @@
   hermes diting scan [--days N]            浏览画像扫描（需授权）
   hermes diting tasks [--status S]         长任务列表 / resume <id> / create <目标>
   hermes diting recommend <query> [--top-k N] [--category C]
+  hermes diting ip {follow,unfollow,list,recommend} [名称] [--kind star|ip] [--source S]
+  hermes diting alt <item_id|描述> [--ratio 0.85] [--top-k N]   同款/平替
+  hermes diting complaint {draft,track,status} …            投诉材料与进度跟踪
   hermes diting relay doctor <url> [--api-key-env E] [--live]
   hermes diting relay fix [--config P] [--dry-run]
   hermes diting backtest                   跑回测并输出报告
@@ -18,6 +21,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any, Dict
@@ -39,6 +43,9 @@ _SUB_HELP = {
     "scan": "浏览画像扫描（需授权）",
     "tasks": "长任务记忆",
     "recommend": "避毒推荐",
+    "ip": "明星/IP 联动推荐（关注管理 + 代言/联名推荐）",
+    "alt": "同款/平替搜索（同品类、价格更优、过安全门）",
+    "complaint": "投诉材料草稿与处理进度跟踪",
     "relay": "中转站诊断与修复",
     "backtest": "运行 GEO 回测",
     "profile": "查看/修改用户画像（USER.md + 兴趣信号）",
@@ -76,6 +83,17 @@ _FULL_HELP = """\
   tasks resume <id>                       生成续跑包（检查点+下一步）
   tasks complete <id>                     标记完成
   recommend <query> [--top-k N] [--category C]   避毒推荐
+
+⭐ 联动 / 平替 / 投诉闭环
+  ip list                                 查看关注的明星/IP
+  ip follow <名称> [--kind star|ip] [--source bilibili|xiaohongshu|douyin|manual] [--weight W]
+  ip unfollow <名称> [--kind star|ip]     取消关注
+  ip recommend [--top-k N]                代言/联名联动推荐（全部过安全门）
+  alt <item_id>|--query <描述> [--ratio 0.85] [--min-sim 0.2] [--top-k N]   同款/平替
+  complaint draft --text <原文>|--report-id <id> [--platform P] [--merchant M] [--no-track]
+  complaint track <task_id> <阶段> [--note N] [--channel C] [--ticket T]
+                  阶段：submitted/accepted/processing/resolved/rejected（或中文）
+  complaint status [task_id] [--all]      查看投诉进度
 
 🔧 中转站
   relay doctor <url> [--api-key-env E] [--live]  体检 relay 端点
@@ -124,6 +142,10 @@ def register_cli(subparser: argparse.ArgumentParser) -> None:
     p["recommend"].add_argument("--top-k", type=int, default=5)
     p["recommend"].add_argument("--category", default="")
 
+    _register_action_cli(p)
+    from .cli_mobile import register_mobile_cli
+    register_mobile_cli(subs)
+
     relay_subs = p["relay"].add_subparsers(dest="relay_action")
     rd = relay_subs.add_parser("doctor", help="体检一个 relay 端点")
     rd.add_argument("url")
@@ -170,6 +192,115 @@ def register_cli(subparser: argparse.ArgumentParser) -> None:
     ev.add_argument("--eval-model", default="openai/gpt-4.1-mini", help="LLM 评审模型")
     ev.add_argument("--run-tests", action="store_true", help="以完整 pytest 作为约束门（慢）")
     ev.add_argument("--dry-run", action="store_true", help="只验证环境/技能定位，不跑优化")
+
+
+def _register_action_cli(p: Dict[str, argparse.ArgumentParser]) -> None:
+    """ip / alt / complaint 三个子命令的参数（联动推荐 / 平替 / 投诉闭环）。"""
+    ip = p["ip"]
+    ip.description = "管理关注的明星/IP，并按关注生成代言/联名联动推荐（候选全部过安全门）。"
+    ip.epilog = ("示例：\n"
+                 "  hermes diting ip follow 星野澄 --source bilibili\n"
+                 "  hermes diting ip follow 山海绘卷 --kind ip --source xiaohongshu --weight 0.8\n"
+                 "  hermes diting ip list\n"
+                 "  hermes diting ip recommend --top-k 5\n"
+                 "  hermes diting ip unfollow 星野澄")
+    ip.formatter_class = argparse.RawDescriptionHelpFormatter
+    ip.add_argument("ip_action", nargs="?", default="list",
+                    choices=["follow", "unfollow", "list", "recommend"],
+                    help="follow=关注 unfollow=取消 list=列表 recommend=联动推荐")
+    ip.add_argument("name", nargs="?", default="", help="明星或 IP 名称（follow/unfollow）")
+    ip.add_argument("--kind", default="", choices=["", "star", "ip"], help="star=明星（默认）ip=IP")
+    ip.add_argument("--source", default="manual",
+                    help="关注来源：manual/bilibili/xiaohongshu/douyin/weibo 等")
+    ip.add_argument("--weight", type=float, default=1.0, help="喜爱程度 0.05~1（默认 1）")
+    ip.add_argument("--top-k", type=int, default=5)
+
+    alt = p["alt"]
+    alt.description = "同款/平替：同品类、语义相似、价格低于参照价×系数的替代品，全部过安全门。"
+    alt.epilog = ("示例：\n"
+                  "  hermes diting alt dg-star-01\n"
+                  "  hermes diting alt --query 降噪蓝牙耳机 --ratio 0.7")
+    alt.formatter_class = argparse.RawDescriptionHelpFormatter
+    alt.add_argument("item_id", nargs="?", default="", help="参照商品目录 id")
+    alt.add_argument("--query", default="", help="没有 item_id 时用描述定位参照商品")
+    alt.add_argument("--ratio", type=float, default=0.85, help="价格上限系数（默认 0.85）")
+    alt.add_argument("--min-sim", type=float, default=0.2, help="最低语义相似度（默认 0.2）")
+    alt.add_argument("--top-k", type=int, default=5)
+
+    cp = p["complaint"]
+    cp.description = ("由甄别结果生成投诉材料草稿（风险提示措辞，不下法律结论），"
+                      "并跟踪处理进度：草稿→已提交→平台受理→处理中→已解决/驳回。")
+    cp.epilog = ("示例：\n"
+                 "  hermes diting complaint draft --text \"……宣传原文……\" --platform 某电商平台\n"
+                 "  hermes diting complaint track lt-xxxx submitted --channel 12315 --ticket A001\n"
+                 "  hermes diting complaint track lt-xxxx 已解决 --note 平台已下架\n"
+                 "  hermes diting complaint status")
+    cp.formatter_class = argparse.RawDescriptionHelpFormatter
+    cp.add_argument("complaint_action", nargs="?", default="status",
+                    choices=["draft", "track", "status"])
+    cp.add_argument("task_id", nargs="?", default="", help="track/status：投诉跟踪任务 id")
+    cp.add_argument("stage", nargs="?", default="", help="track：新阶段（英文键或中文）")
+    cp.add_argument("--text", default="", help="draft：待甄别并投诉的原文")
+    cp.add_argument("--report-id", default="", help="draft：本进程内的甄别报告 id")
+    cp.add_argument("--platform", default="")
+    cp.add_argument("--merchant", default="")
+    cp.add_argument("--order-info", default="")
+    cp.add_argument("--url", default="", help="draft：内容链接")
+    cp.add_argument("--no-track", action="store_true", help="draft：不登记进度跟踪")
+    cp.add_argument("--note", default="")
+    cp.add_argument("--channel", default="")
+    cp.add_argument("--ticket", default="", help="track：工单号/投诉编号")
+    cp.add_argument("--all", action="store_true", help="status：含已结案投诉")
+
+
+def _action_command(sub: str, args: argparse.Namespace) -> int:
+    """ip / alt / complaint 分派到同名工具 handler（与对话内工具同一实现）。"""
+    from .tools_extra import handle_alternatives, handle_complaint, handle_ip_follow
+    if sub == "ip":
+        if args.ip_action in ("follow", "unfollow") and not args.name:
+            print(f"用法：hermes diting ip {args.ip_action} <名称> [--kind star|ip]")
+            return 2
+        return _call(handle_ip_follow, {"action": args.ip_action, "name": args.name,
+                                        "kind": args.kind, "source": args.source,
+                                        "weight": args.weight, "top_k": args.top_k})
+    if sub == "alt":
+        if not args.item_id and not args.query:
+            print("用法：hermes diting alt <item_id> 或 hermes diting alt --query <描述>")
+            return 2
+        return _call(handle_alternatives, {"item_id": args.item_id, "query": args.query,
+                                           "max_price_ratio": args.ratio,
+                                           "min_similarity": args.min_sim,
+                                           "top_k": args.top_k})
+    act = args.complaint_action
+    if act == "draft":
+        if not args.text and not args.report_id:
+            print("用法：hermes diting complaint draft --text <原文>（或 --report-id <id>）")
+            return 2
+        out = handle_complaint({"action": "draft", "text": args.text,
+                                "report_id": args.report_id, "platform": args.platform,
+                                "merchant": args.merchant, "order_info": args.order_info,
+                                "source_url": args.url, "track": not args.no_track})
+        _force_utf8()
+        try:
+            data = json.loads(out)
+        except ValueError:
+            print(out)
+            return 0
+        if "error" in data:
+            print(out)
+            return 1
+        print(data["markdown"])
+        if data.get("task_id"):
+            print(f"\n已登记进度跟踪：{data['task_id']}"
+                  f"（提交后：hermes diting complaint track {data['task_id']} submitted）")
+        return 0
+    if act == "track" and not (args.task_id and args.stage):
+        print("用法：hermes diting complaint track <task_id> <阶段>")
+        return 2
+    return _call(handle_complaint, {"action": act, "task_id": args.task_id,
+                                    "stage": args.stage, "note": args.note,
+                                    "channel": args.channel, "ticket_no": args.ticket,
+                                    "status": "all" if args.all else "active"})
 
 
 def _call(handler, args: dict[str, Any]) -> int:
@@ -241,6 +372,9 @@ def diting_command(args: argparse.Namespace) -> int:
     if sub == "help":
         print(_FULL_HELP)
         return 0
+    if sub == "mobile":
+        from .cli_mobile import mobile_command
+        return mobile_command(args)
 
     if sub == "status":
         from .state import get_state
@@ -295,6 +429,9 @@ def diting_command(args: argparse.Namespace) -> int:
         elif args.target:
             payload["task_id"] = args.target
         return _call(handle_longtask, payload)
+
+    if sub in ("ip", "alt", "complaint"):
+        return _action_command(sub, args)
 
     if sub == "recommend":
         from .tools_extra import handle_recommend

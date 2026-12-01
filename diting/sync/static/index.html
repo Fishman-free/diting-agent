@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="谛听">
+  <title>谛听</title>
+  <link rel="manifest" href="/m/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/m/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/m/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/m/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="brand"><img class="seal" src="/m/icons/icon-192.png" alt="" aria-hidden="true" width="30" height="30"><span>谛听</span></div>
+    <button id="sync-btn" class="sync" type="button" aria-label="立即同步">
+      <span id="sync-dot" class="dot" aria-hidden="true"></span><span id="sync-text">未连接</span>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- 配对 -->
+    <section id="view-pair" class="view" hidden aria-labelledby="pair-title">
+      <h1 id="pair-title">与电脑配对</h1>
+      <p class="lead">在电脑上运行 <code>hermes diting mobile pair</code>，或在谛听桌面版打开「手机同步」，输入显示的 6 位配对码。</p>
+      <form id="pair-form" class="card" autocomplete="off">
+        <label for="pair-code">配对码</label>
+        <input id="pair-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+               required aria-describedby="pair-hint" placeholder="000000" class="code-input">
+        <p id="pair-hint" class="hint">配对码 10 分钟内有效，仅可使用一次。</p>
+        <label for="pair-name">设备名称</label>
+        <input id="pair-name" name="device_name" maxlength="64" placeholder="我的手机">
+        <button type="submit" class="btn primary" aria-label="完成配对">配对</button>
+        <p id="pair-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- 画像 -->
+    <section id="view-profile" class="view" hidden aria-labelledby="profile-title">
+      <h1 id="profile-title">用户画像</h1>
+      <div class="card">
+        <h2>决策偏好</h2>
+        <p class="hint">只影响推荐排序与结果呈现方式，不会改变任何甄别判定。</p>
+        <div id="dims"></div>
+      </div>
+      <div class="card">
+        <h2>画像条目 <span class="muted" id="user-usage"></span></h2>
+        <ul id="user-list" class="entries"></ul>
+        <form class="add-form" data-target="user">
+          <label for="user-new" class="sr-only">新增画像条目</label>
+          <textarea id="user-new" rows="2" placeholder="如：只买有检测报告的产品" required></textarea>
+          <button type="submit" class="btn primary" aria-label="新增画像条目">新增</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>兴趣信号</h2>
+        <ul id="interest-list" class="bars"></ul>
+      </div>
+    </section>
+
+    <!-- 长程记忆 -->
+    <section id="view-memory" class="view" hidden aria-labelledby="memory-title">
+      <h1 id="memory-title">长程记忆</h1>
+      <div class="card">
+        <h2>记忆条目 <span class="muted" id="memory-usage"></span></h2>
+        <ul id="memory-list" class="entries"></ul>
+        <form class="add-form" data-target="memory">
+          <label for="memory-new" class="sr-only">新增记忆条目</label>
+          <textarea id="memory-new" rows="2" placeholder="希望谛听长期记住的事实" required></textarea>
+          <button type="submit" class="btn primary" aria-label="新增记忆条目">新增</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 甄别 -->
+    <section id="view-screen" class="view" hidden aria-labelledby="screen-title">
+      <h1 id="screen-title">内容甄别</h1>
+      <form id="screen-form" class="card">
+        <label for="screen-text">粘贴文案或链接</label>
+        <textarea id="screen-text" rows="6" required placeholder="商品详情、种草笔记、榜单文章或链接"></textarea>
+        <button type="submit" class="btn primary" aria-label="开始甄别">甄别</button>
+      </form>
+      <div id="screen-results" aria-live="polite"></div>
+    </section>
+
+    <!-- 关注 -->
+    <section id="view-follow" class="view" hidden aria-labelledby="follow-title">
+      <h1 id="follow-title">明星 / IP 关注</h1>
+      <p class="hint">关注的明星有代言、IP 有联名商品时，推荐会优先联动展示；代言不是安全背书，联动商品同样先过甄别。</p>
+      <p id="follow-unsupported" class="notice" hidden>电脑端暂未启用明星/IP 关注模块，关注会在启用后生效。</p>
+      <form id="follow-form" class="card">
+        <label for="follow-name">名称</label>
+        <input id="follow-name" maxlength="64" required placeholder="明星或 IP 名称">
+        <fieldset class="seg">
+          <legend>类型</legend>
+          <label><input type="radio" name="kind" value="star" checked> 明星</label>
+          <label><input type="radio" name="kind" value="ip"> IP</label>
+        </fieldset>
+        <label for="follow-source">来源平台</label>
+        <select id="follow-source">
+          <option value="manual">手动登记</option>
+          <option value="bilibili">B站</option>
+          <option value="xiaohongshu">小红书</option>
+          <option value="douyin">抖音</option>
+          <option value="weibo">微博</option>
+        </select>
+        <button type="submit" class="btn primary" aria-label="添加关注">关注</button>
+      </form>
+      <ul id="follow-list" class="entries"></ul>
+    </section>
+
+    <!-- 设置 -->
+    <section id="view-settings" class="view" hidden aria-labelledby="settings-title">
+      <h1 id="settings-title">同步与设备</h1>
+      <div class="card">
+        <dl class="kv">
+          <dt>本设备</dt><dd id="set-device">—</dd>
+          <dt>数据版本</dt><dd id="set-revision">—</dd>
+          <dt>最近同步</dt><dd id="set-synced">—</dd>
+          <dt>待上传操作</dt><dd id="set-queue">0</dd>
+        </dl>
+        <button id="sync-now" type="button" class="btn" aria-label="立即同步">立即同步</button>
+      </div>
+      <div class="card">
+        <h2>解除配对</h2>
+        <p class="hint">解除后本机缓存将被清除，电脑端会吊销本设备的访问凭证。</p>
+        <button id="unpair" type="button" class="btn danger" aria-label="解除配对">解除配对</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="主导航" hidden id="tabbar">
+    <a href="#profile" data-tab="profile">画像</a>
+    <a href="#memory" data-tab="memory">记忆</a>
+    <a href="#screen" data-tab="screen">甄别</a>
+    <a href="#follow" data-tab="follow">关注</a>
+    <a href="#settings" data-tab="settings">同步</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/m/app.js" defer></script>
+</body>
+</html>

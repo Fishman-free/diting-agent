@@ -260,7 +260,61 @@ hermes diting evolve arxiv --eval-source sessiondb
   **仅供人工评审，绝不自动落库**；确认后手动替换 skills/ 下对应 SKILL.md
 - 上游原生命令同样可用：`python -m evolution.skills.evolve_skill --skill <名>`
 
-## 9. 数据与隐私
+## 9. 明星/IP 联动、同款平替与投诉闭环
+
+三项功能都复用避毒推荐的 GEO 安全门：**被剔除的候选照样列出并附理由，不做静默过滤**。
+
+### 9.1 明星/IP 联动推荐
+
+登记用户关注的明星或 IP（可标注来源：B站、小红书、抖音等；本功能只登记名字，
+不抓取任何平台数据），按「明星→代言款」「IP→联名款」生成联动推荐。关联依据有三条，
+强度依次递减：商品元数据 `endorsements`（代言）、`collabs`（联名）、标题/标签文本提及。
+
+```bash
+hermes diting ip follow 星野澄 --source bilibili
+hermes diting ip follow 山海绘卷 --kind ip --source xiaohongshu --weight 0.8
+hermes diting ip list
+hermes diting ip recommend --top-k 5
+hermes diting ip unfollow 星野澄
+```
+
+代言或联名不构成安全背书：种子目录中的「星野澄同款美白精华」因刷单评论与疗效宣称被剔除，
+剔除理由随结果输出。用户已授权 `recommend_personalized` 时，关注会为关联品类写入兴趣信号，
+只影响推荐排序；关注数据不进入甄别判定分数（D-08）。对话内工具：`diting_ip_follow`。
+
+### 9.2 同款/平替搜索
+
+以目录中的某件商品为参照（`item_id`，或用描述定位），筛选同品类、语义相似度不低于阈值
+（默认 0.2）、价格低于参照价 × 系数（默认 0.85）的商品，按「相似度 × 性价比系数」排序，
+性价比系数 = 0.5 + 0.5 × 省钱比例。每条结果给出相似度、节省金额与安全门结论。
+
+```bash
+hermes diting alt dg-star-01
+hermes diting alt --query 降噪蓝牙耳机 --ratio 0.7 --min-sim 0.3
+```
+
+价格最低的候选未必可推：种子目录中的「回音 X9 降噪蓝牙耳机」因刷单评论和违规话术被剔除。
+对话内工具：`diting_alternatives`。
+
+### 9.3 投诉材料与进度跟踪
+
+由一次甄别结果生成投诉材料草稿，包含事实陈述、证据清单（每条注明报告编号、原文位置与知识库出处）、
+涉嫌违反的规定条目、诉求和建议渠道（平台申诉、12315 等）。规定条目统一表述为
+「涉嫌违反相关规定（以监管部门认定为准）」，草稿不作法律结论，需用户核对后自行提交。
+
+投诉进度复用长任务记忆跟踪，阶段为：草稿 → 已提交 → 平台受理 → 处理中 → 已解决 / 驳回。
+阶段只能前进，可跳级，结案后不可再变更；每次变更记录一个检查点（渠道、工单号、说明）。
+
+```bash
+hermes diting complaint draft --text "……宣传原文……" --platform 某电商平台 --merchant 某商家
+hermes diting complaint track <task_id> submitted --channel 12315 --ticket A001
+hermes diting complaint track <task_id> 已解决 --note 平台已下架
+hermes diting complaint status            # 进行中的投诉；--all 含已结案
+```
+
+对话内工具：`diting_complaint`（action = draft / track / status）。
+
+## 10. 数据与隐私
 
 - 运行数据落盘 `$DITING_HOME`（或 `$HERMES_HOME`）下 `diting/` 目录；
   未设置时落仓库 `diting/knowledge/`（已被 .gitignore 排除 db/cache）
@@ -269,7 +323,7 @@ hermes diting evolve arxiv --eval-source sessiondb
 - 合成对抗语料（回测用）仅内部评测，不入生产知识库、不外发
 - 所有判定输出为**风险提示**，不构成法律结论；正式处置以监管部门认定为准
 
-## 10. 常见问题
+## 11. 常见问题
 
 **Q: Windows 控制台输出乱码？**
 A: CLI 已强制 UTF-8；若仍乱码执行 `chcp 65001`。
@@ -293,3 +347,73 @@ A: 桌面版走仓库根 pnpm workspace：先在仓库根执行 `pnpm install`�
 A: MIT fork，内部发行名保留 `hermes-agent`（线协议兼容），产品层全面更名谛听；
    `evolution/` vendor 自 NousResearch/hermes-agent-self-evolution（MIT）。
    归属与修改清单见根目录 `NOTICE`。
+
+## 12. 手机端与画像同步
+
+谛听提供一个运行在本机的局域网同步服务，并附带一个可添加到手机主屏的网页应用（PWA）。
+手机端可查看与修改用户画像、长程记忆和决策偏好，也可以提交待甄别的文案或链接。
+所有数据仍以电脑上的 `$HERMES_HOME` 为唯一真源，手机只保存本机缓存和尚未上传的操作。
+
+### 12.1 启动与配对
+
+```bash
+hermes diting mobile start          # 后台启动同步服务（默认端口 8765，监听局域网）
+hermes diting mobile pair           # 生成 6 位配对码，并打印手机访问地址
+hermes diting mobile devices        # 查看已配对设备
+hermes diting mobile revoke <设备ID> # 吊销设备
+hermes diting mobile status         # 服务状态与访问地址
+hermes diting mobile stop           # 停止服务
+hermes diting mobile serve --port 8765   # 前台运行（调试用）
+```
+
+上述命令也可以写成 `python -m diting.sync <子命令>`，两者效果相同。桌面版在「手机同步」面板中
+提供同样的操作：启动或停止服务、显示配对二维码、查看和吊销设备。对应后端接口为
+`/api/diting/mobile/{status,start,stop,pair,devices/<id>}`。
+
+配对步骤：
+
+1. 手机与电脑连接同一局域网。
+2. 在电脑上执行 `hermes diting mobile pair`，或在桌面版中显示二维码。
+3. 用手机浏览器打开输出的地址，例如 `http://192.168.1.8:8765/m/#pair=123456`。
+   该地址会自动填入配对码，也可以打开 `/m/` 后手动输入。
+4. 配对完成后，可在浏览器菜单中选择「添加到主屏幕」，之后它会像独立应用一样打开。
+   安卓 Chrome 安装后，谛听会出现在系统「分享」菜单中，可以把其他应用中的文案或链接直接分享过来甄别。
+
+若无法访问，请先检查 Windows 防火墙是否允许 Python 在专用网络上监听该端口，
+并确认手机没有连接到访客网络（访客网络通常会隔离局域网设备）。
+
+### 12.2 同步内容
+
+| 手机端操作 | 写入位置 | 用途 |
+|---|---|---|
+| 新增 / 编辑 / 删除画像条目 | `USER.md` | 下次会话进入系统提示词 |
+| 新增 / 编辑 / 删除记忆条目 | `MEMORY.md` | 同上 |
+| 决策偏好滑块（风险规避 / 价格敏感 / 品牌导向 / 证据偏好） | 画像状态（显式设定，置信度 1.0） | 结果呈现的详略与提示语气 |
+| 甄别（粘贴或系统分享） | 甄别结果、品类兴趣信号、来源域名信任度 | 结果回传手机；兴趣信号用于推荐排序 |
+| 明星 / IP 关注 | 关注列表 | 代言与联名联动推荐 |
+| 商品浏览、喜欢、购买、不感兴趣 | 推荐交互日志 | 协同推荐信号 |
+
+同步机制：
+
+- **操作日志**：手机上的每次修改都会生成一条带唯一 `op_id` 的操作，先写入本机队列，
+  联网后批量上传。同一操作重复上传时，服务端直接返回首次执行的结果，不会重复写入。
+  因此在网络中断或重试后，手机端可以安全地重新发送队列中的操作。
+- **快照**：手机在前台时每 15 秒按内容摘要（etag）检查一次，有变化才拉取完整快照。
+  etag 由数据内容计算，因此在电脑上通过对话、CLI 或桌面面板修改画像后，手机同样会刷新。
+- **离线**：应用界面由 Service Worker 缓存，离线时仍可打开并继续记录操作，联网后自动上传。
+
+### 12.3 安全设计
+
+- **一次性配对码**：6 位数字，10 分钟内有效，使用一次后立即作废。
+  同一来源 IP 在 10 分钟内配对失败 5 次后将被暂时锁定，以防止暴力尝试。
+- **凭证只存摘要**：配对成功后，服务端为设备签发随机访问凭证（256 位熵）。
+  数据库只保存其 SHA-256 摘要，明文只在配对响应中出现一次，日志中不会记录。
+- **仅限局域网**：服务没有公网中转，也不依赖任何云端账号，数据只在手机与本机之间传输。
+  当前使用 HTTP 明文传输，请勿在公共 Wi-Fi 上使用，也不要把端口映射到公网。
+- **可随时吊销**：可在桌面面板、`hermes diting mobile revoke` 或手机端「解除配对」中吊销设备。
+  吊销后该设备的凭证立即失效，所有请求均返回 401。
+- **画像不进入判定（D-08）**：手机同步写入的画像、兴趣与关注只用于推荐排序和结果呈现，
+  不参与 `screen_content` 的风险评分。无论画像如何设置，同一内容的风险等级与分数都保持不变，
+  测试用例 `test_share_screen_records_result_and_profile_isolation` 对此进行了验证。
+- **profile 隔离**：服务以启动时的 `HERMES_HOME` 为准。设备库 `sync.db` 与运行记录
+  `mobile.json` 存放在该 profile 的 `diting/` 目录下，不同 profile 的设备互不相通。

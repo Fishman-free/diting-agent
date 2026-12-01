@@ -752,6 +752,8 @@ include = [
 "diting.knowledge" = [
   "seed/*.json",
 ]
+"diting.recommend" = ["*.json"]
+"diting.sync" = ["static/*", "static/icons/*"]
 hermes_cli = [
   "observability/schemas/*.json",
   "data/*.json",
