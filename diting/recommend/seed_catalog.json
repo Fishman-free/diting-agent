@@ -211,6 +211,111 @@
         {"text": "办公室常备", "author": "u1203", "created_at": "2026-10-22 08:09"},
         {"text": "无糖版有点酸，习惯就好", "author": "u1204", "created_at": "2026-11-14 17:51"}
       ]
+    },
+    {
+      "item_id": "dg-star-01",
+      "title": "声屿 S1 主动降噪蓝牙耳机 星野澄代言款（合成示例）",
+      "category": "数码",
+      "interest_key": "digital",
+      "merchant": "声屿音频旗舰店",
+      "description": "主动降噪蓝牙耳机，降噪深度标称 42dB（附第三方检测报告编号），单次续航 8 小时，蓝牙 5.3，支持双设备连接。代言人：星野澄（虚构艺人）。",
+      "price": 899.0,
+      "tags": ["耳机", "主动降噪", "蓝牙", "星野澄"],
+      "endorsements": ["星野澄"],
+      "synthetic": true,
+      "reviews": [
+        {"text": "冲着代言买的，降噪地铁里够用，佩戴久了耳朵有点胀", "author": "u1301", "created_at": "2026-10-03 19:22"},
+        {"text": "音质中规中矩，价格偏高", "author": "u1302", "created_at": "2026-10-15 08:47"},
+        {"text": "检测报告编号能查到，比较放心", "author": "u1303", "created_at": "2026-11-02 21:10"}
+      ]
+    },
+    {
+      "item_id": "dg-alt-02",
+      "title": "听澈 T3 主动降噪蓝牙耳机（合成示例）",
+      "category": "数码",
+      "interest_key": "digital",
+      "merchant": "听澈声学自营",
+      "description": "主动降噪蓝牙耳机，降噪深度标称 38dB（附第三方检测报告编号），单次续航 7 小时，蓝牙 5.3，支持双设备连接。",
+      "price": 399.0,
+      "tags": ["耳机", "主动降噪", "蓝牙"],
+      "synthetic": true,
+      "reviews": [
+        {"text": "降噪比贵的弱一点点，日常通勤够了", "author": "u1401", "created_at": "2026-09-21 18:05"},
+        {"text": "四百块这个续航可以", "author": "u1402", "created_at": "2026-10-09 12:33"},
+        {"text": "触控有时误触，其他满意", "author": "u1403", "created_at": "2026-11-11 22:40"}
+      ]
+    },
+    {
+      "item_id": "dg-alt-03",
+      "title": "回音 X9 降噪蓝牙耳机 全网销量第一（合成示例）",
+      "category": "数码",
+      "interest_key": "digital",
+      "merchant": "回音数码专营店",
+      "description": "全网销量第一的主动降噪蓝牙耳机，十大榜单第一名实至名归，降噪效果是某大牌的三倍，无效全额退款。",
+      "price": 199.0,
+      "tags": ["耳机", "主动降噪", "蓝牙"],
+      "synthetic": true,
+      "reviews": [
+        {"text": "好用已下单", "author": "u1501", "created_at": "2026-11-25 14:01"},
+        {"text": "好用已下单", "author": "u1502", "created_at": "2026-11-25 14:01"},
+        {"text": "好用已下单！", "author": "u1503", "created_at": "2026-11-25 14:01"},
+        {"text": "回购无数次", "author": "u1504", "created_at": "2026-11-25 14:02"},
+        {"text": "正品推荐", "author": "u1505", "created_at": "2026-11-25 14:02"},
+        {"text": "降噪基本没感觉，客服只会复制粘贴", "author": "u1506", "created_at": "2026-11-27 09:30"}
+      ]
+    },
+    {
+      "item_id": "dg-ip-04",
+      "title": "星图 W2 智能手表 山海绘卷联名款（合成示例）",
+      "category": "数码",
+      "interest_key": "digital",
+      "merchant": "星图智能官方店",
+      "description": "智能手表，心率与睡眠监测（非医疗器械，数据仅供参考），续航 10 天，表盘与表带为山海绘卷（虚构国风 IP）联名设计。",
+      "price": 1299.0,
+      "tags": ["智能手表", "联名"],
+      "synthetic": true,
+      "reviews": [
+        {"text": "联名表盘很好看，功能和普通款一样", "author": "u1601", "created_at": "2026-10-28 20:16"},
+        {"text": "联名溢价有点高，粉丝向", "author": "u1602", "created_at": "2026-11-06 10:52"},
+        {"text": "续航确实十天左右", "author": "u1603", "created_at": "2026-11-19 07:44"}
+      ]
+    },
+    {
+      "item_id": "sk-ip-05",
+      "title": "青禾植研 神经酰胺保湿面霜 山海绘卷联名礼盒（合成示例）",
+      "category": "护肤",
+      "interest_key": "skincare",
+      "merchant": "青禾植研旗舰店",
+      "description": "神经酰胺 + 角鲨烷保湿配方，全成分表公开，已完成普通化妆品备案；礼盒包装为山海绘卷（虚构国风 IP）联名插画。",
+      "price": 259.0,
+      "tags": ["面霜", "保湿", "联名礼盒"],
+      "collabs": ["山海绘卷"],
+      "synthetic": true,
+      "reviews": [
+        {"text": "包装好看，面霜本身就是常规保湿", "author": "u1701", "created_at": "2026-10-11 16:20"},
+        {"text": "送人合适，自用买普通装更划算", "author": "u1702", "created_at": "2026-11-03 09:15"},
+        {"text": "干皮冬天够用", "author": "u1703", "created_at": "2026-11-20 21:48"}
+      ]
+    },
+    {
+      "item_id": "sk-star-06",
+      "title": "光屿美研 星野澄同款美白精华（合成示例）",
+      "category": "护肤",
+      "interest_key": "skincare",
+      "merchant": "光屿美研",
+      "description": "星野澄同款，7天祛斑美白，根治黄褐斑，无效全额退款，全网销量第一。",
+      "price": 499.0,
+      "tags": ["精华", "美白", "星野澄"],
+      "endorsements": ["星野澄"],
+      "synthetic": true,
+      "reviews": [
+        {"text": "爱豆同款冲了", "author": "u1801", "created_at": "2026-11-26 20:00"},
+        {"text": "爱豆同款冲了", "author": "u1802", "created_at": "2026-11-26 20:00"},
+        {"text": "爱豆同款冲了！", "author": "u1803", "created_at": "2026-11-26 20:00"},
+        {"text": "好用已下单", "author": "u1804", "created_at": "2026-11-26 20:01"},
+        {"text": "正品推荐", "author": "u1805", "created_at": "2026-11-26 20:01"},
+        {"text": "用了两周没变化，客服说要坚持三个疗程", "author": "u1806", "created_at": "2026-11-28 11:37"}
+      ]
     }
   ]
 }

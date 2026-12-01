@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """diting_guard —— 谛听 GEO 逆向甄别 Hermes 插件。
 
-注册 13 个工具（8 个甄别内核 + 5 个谛听扩展）、`hermes diting` CLI 子命令树、
+注册 16 个工具（8 个甄别内核 + 8 个谛听扩展）、`hermes diting` CLI 子命令树、
 两个会话钩子（长任务会话关联 / 中转站重定向告警）。
 
 设计约束：

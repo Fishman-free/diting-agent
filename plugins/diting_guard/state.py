@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from functools import cached_property
 from pathlib import Path
 from typing import Optional
 
@@ -57,12 +58,26 @@ class DitingState:
         self.longtask = LongTaskMemory(db_path=str(d / "longtask.db"), user_id=user_id)
         self.recommender = SafeRecommender(self.guard, self.memory,
                                            db_path=str(d / "recommend.db"), user_id=user_id)
+        self.user_id = user_id
+        self.data_dir = d
         logger.info("DitingState ready: kb=%d active, data_dir=%s",
                     self.store.count(), d)
 
+    # 联动关注 / 投诉跟踪按需创建：多数会话用不到，不进启动路径
+    @cached_property
+    def ip_links(self):
+        from diting.recommend import IPLinkStore
+        return IPLinkStore(db_path=str(self.data_dir / "ip_link.db"), user_id=self.user_id)
+
+    @cached_property
+    def complaints(self):
+        from diting.action import ComplaintTracker
+        return ComplaintTracker(self.longtask)   # 复用 longtask 连接，不另开库
+
     def close(self) -> None:
+        lazy = [a for a in ("ip_links",) if a in self.__dict__]
         for attr in ("recommender", "longtask", "watcher_state", "consent",
-                     "memory", "store"):
+                     "memory", "store", *lazy):
             try:
                 getattr(self, attr).close()
             except Exception:

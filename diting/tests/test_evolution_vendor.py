@@ -88,7 +88,7 @@ def test_cli_full_help_lists_all_commands(capsys):
     assert diting_command(argparse.Namespace(diting_command="help")) == 0
     out = capsys.readouterr().out
     for kw in ("status", "seed", "backtest", "profile", "memory", "consent",
-               "scan", "tasks", "recommend", "relay", "evolve"):
+               "scan", "tasks", "recommend", "relay", "evolve", "ip", "alt", "complaint"):
         assert kw in out
 
 

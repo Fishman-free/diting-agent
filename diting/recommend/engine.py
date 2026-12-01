@@ -123,6 +123,7 @@ class SafeRecommender:
         self._idf_cache: Dict[str, float] = {}
         db = Path(db_path) if db_path else _default_db()
         db.parent.mkdir(parents=True, exist_ok=True)
+        self.db_path = db                       # 联动/平替等派生存储与之同目录
         self.conn = sqlite3.connect(str(db))
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(_DDL)
@@ -171,6 +172,23 @@ class SafeRecommender:
                 df.update(set(tokenize(it.index_text)))
             self._vocab_cache = {t: i for i, t in enumerate(sorted(df))}
         return self._vocab_cache
+
+    # ---------------- 目录查询（联动/平替复用） ----------------
+
+    def get_item(self, item_id: str) -> Optional[Item]:
+        i = self._index.get(item_id)
+        return self.items[i] if i is not None else None
+
+    def item_similarity(self, a: Item, b: Item) -> float:
+        """两个目录条目的 TF-IDF 余弦相似度（与推荐内容相似同一向量空间）。"""
+        return float(self._vecs[self._index[a.item_id]] @ self._vecs[self._index[b.item_id]])
+
+    def query_similarity(self, query: str) -> List[tuple]:
+        """查询文本与全部条目的相似度，降序 [(item, sim)]。"""
+        qv = self._embed_query(query)
+        sims = self._vecs @ qv
+        return sorted(((it, float(sims[i])) for i, it in enumerate(self.items)),
+                      key=lambda p: -p[1])
 
     # ---------------- 交互日志与协同信号 ----------------
 

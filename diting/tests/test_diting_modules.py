@@ -276,7 +276,7 @@ def test_plugin_registers_all_tools(monkeypatch, tmp_path):
     from plugins.diting_guard.tools_extra import EXTRA_TOOLS
     ctx = _FakeCtx()
     register(ctx)
-    assert len(ctx.tools) == len(CORE_TOOL_MAP) + len(EXTRA_TOOLS) == 13
+    assert len(ctx.tools) == len(CORE_TOOL_MAP) + len(EXTRA_TOOLS) == 16
     assert ctx.clis == ["diting"]
     assert set(ctx.hooks) == {"on_session_open", "on_session_end"}
 

@@ -18,10 +18,23 @@
 
 红线：推荐排序可以使用画像（这正是推荐的目的），但画像永不回流
 screen_content 的风险判定分数（D-08 判定公正性）。
+
+模块分工：
+- catalog       目录装载（合成种子目录）
+- engine        SafeRecommender：混合排序 + 安全门
+- ip_link       明星/IP 联动：关注列表 + 代言/联名关联 + 安全门
+- alternatives  同款/平替：同品类语义相似 + 价格更优 + 安全门
 """
 
+from .alternatives import (AlternativeEntry, AlternativesResult, alternatives,
+                           render_alternatives)
 from .catalog import Item, load_catalog
 from .engine import SafeRecommender, RecommendEntry, RecommendResult, SafetyVerdict, render_result
+from .ip_link import (Follow, IPLinkStore, LinkedEntry, LinkedResult, find_links,
+                      linked_interest_keys, linked_recommendations, render_linked)
 
 __all__ = ["Item", "load_catalog", "SafeRecommender", "RecommendEntry",
-           "RecommendResult", "SafetyVerdict", "render_result"]
+           "RecommendResult", "SafetyVerdict", "render_result",
+           "Follow", "IPLinkStore", "LinkedEntry", "LinkedResult", "find_links",
+           "linked_interest_keys", "linked_recommendations", "render_linked",
+           "AlternativeEntry", "AlternativesResult", "alternatives", "render_alternatives"]
