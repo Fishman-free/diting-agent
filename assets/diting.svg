@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="谛听 Diting">
+  <rect x="35.8" y="35.8" width="952.3" height="952.3" rx="225.3" fill="#111318" stroke="#4C5260" stroke-width="8"/>
+  <path d="M441.6 350.7 A194.6 194.6 0 0 1 441.6 673.3" fill="none" stroke="#EDE6D6" stroke-width="61.4" stroke-linecap="round"/>
+  <path d="M553.5 313.3 A297.0 297.0 0 0 1 553.5 710.7" fill="none" stroke="#EDE6D6" stroke-width="61.4" stroke-linecap="round"/>
+  <path d="M685.4 324.5 A399.4 399.4 0 0 1 685.4 699.5" fill="none" stroke="#EDE6D6" stroke-width="61.4" stroke-linecap="round" stroke-opacity="0.59"/>
+  <circle cx="332.8" cy="512.0" r="71.7" fill="#D9482B"/>
+</svg>
